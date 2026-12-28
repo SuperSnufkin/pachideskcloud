@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>App</title></head><body><script>
+// Marco aislado (sandbox sin mismo origen): la app no puede leer la bóveda ni las llaves.
+// Recibe su HTML y los archivos de su propia carpeta, y simula localStorage guardándolo cifrado en la bóveda.
+if (self.origin !== 'null') document.body.textContent = 'Esta página solo funciona dentro de PachiDeskCloud.';
+else {
+  addEventListener('message', async e => {
+    if (e.source !== parent || typeof e.data?.html !== 'string') return;
+    const { html, files, store } = e.data, box = parent, F = new Map(files.map(f => [f.path, f.blob])), U = new Map(), TY = { js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', json: 'application/json', wasm: 'application/wasm' };
+    const norm = (p, base) => { if (/^[a-z][a-z\d+.-]*:|^\/\/|^#/i.test(p)) return null; const o = p[0] === '/' ? [] : base.split('/').slice(0, -1); try { p = decodeURIComponent(p.split(/[?#]/)[0]); } catch {} for (const s of p.split('/')) s === '..' ? o.pop() : s && s !== '.' && o.push(s); return o.join('/'); };
+    const url = (p, base = '') => { const k = norm(String(p), base); if (!k || !F.has(k)) return null; if (!U.has(k)) U.set(k, URL.createObjectURL(new Blob([F.get(k)], { type: TY[k.split('.').pop().toLowerCase()] || F.get(k).type }))); return U.get(k); };
+    const imports = {}, js = (t, base) => t.replace(/(\bfrom\s*|\bimport\s*\(?\s*)(['"])(\.{0,2}\/[^'"]+)\2/g, (m, a, q, p) => { const k = norm(p, base); return k && F.has(k) ? a + q + 'ycd:/' + k + q : m; }), css = (t, base) => t.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (m, q, p) => { const u = url(p, base); return u ? `url("${u}")` : m; }).replace(/@import\s+(['"])([^'"]+)\1/g, (m, q, p) => { const u = url(p, base); return u ? `@import "${u}"` : m; });
+    for (const [k, b] of [...F]) if (/\.m?js$/i.test(k) && b.size < 2e7) { const t = await b.text(), n = js(t, k); if (n !== t) F.set(k, new Blob([n])); }
+    for (const [k, b] of [...F]) if (/\.css$/i.test(k)) F.set(k, new Blob([css(await b.text(), k)]));
+    for (const k of F.keys()) if (/\.m?js$/i.test(k)) imports['ycd:/' + k] = url(k);
+    const d = new DOMParser().parseFromString(html, 'text/html');
+    for (const a of ['src', 'href', 'poster', 'data']) for (const el of d.querySelectorAll(`[${a}]`)) { if (a === 'href' && el.localName === 'a') continue; const u = url(el.getAttribute(a)); if (u) el.setAttribute(a, u); }
+    d.querySelectorAll('style').forEach(s => { s.textContent = css(s.textContent, ''); }); d.querySelectorAll('[style]').forEach(s => s.setAttribute('style', css(s.getAttribute('style'), ''))); d.querySelectorAll('script:not([src])').forEach(s => { if (/import/.test(s.textContent)) s.textContent = js(s.textContent, ''); });
+    if (Object.keys(imports).length && !d.querySelector('script[type=importmap]')) { const m = d.createElement('script'); m.type = 'importmap'; m.textContent = JSON.stringify({ imports }); d.head.prepend(m); }
+    // Archivos pedidos desde el código
+    const of = fetch; self.fetch = (r, o) => of(typeof r === 'string' ? url(r) || r : r, o); const xo = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function (m, u, ...r) { return xo.call(this, m, url(u) || u, ...r); };
+    for (const C of [HTMLImageElement, HTMLMediaElement, HTMLScriptElement, HTMLSourceElement]) { const p = Object.getOwnPropertyDescriptor(C.prototype, 'src'); Object.defineProperty(C.prototype, 'src', { ...p, set(v) { p.set.call(this, url(v) || v); } }); } const OA = self.Audio; self.Audio = function (s) { return s ? new OA(url(s) || s) : new OA(); };
+    const mk = (init, on) => { const M = new Map(Object.entries(init)), api = { getItem: k => M.has(String(k)) ? M.get(String(k)) : null, setItem: (k, v) => { M.set(String(k), String(v)); on(M); }, removeItem: k => { M.delete(String(k)); on(M); }, clear: () => { M.clear(); on(M); }, key: i => [...M.keys()][i] ?? null }; return new Proxy(api, { get: (t, k) => k === 'length' ? M.size : k in t ? t[k] : M.get(k), set: (t, k, v) => (t.setItem(k, v), true), deleteProperty: (t, k) => (t.removeItem(k), true), has: (t, k) => k in t || M.has(k), ownKeys: () => [...M.keys()], getOwnPropertyDescriptor: (t, k) => M.has(k) ? { value: M.get(k), enumerable: true, configurable: true, writable: true } : undefined }); }; let t;
+    const post = box.postMessage.bind(box), LS = mk(store || {}, M => { clearTimeout(t); t = setTimeout(() => post({ ycd: 'store', store: Object.fromEntries(M) }, '*'), 300); }), SS = mk({}, () => {});
+    Object.defineProperty(self, 'localStorage', { value: LS, configurable: true }); Object.defineProperty(self, 'sessionStorage', { value: SS, configurable: true });
+    document.open(); document.write('<!DOCTYPE html>' + d.documentElement.outerHTML); document.close();
+  }, { once: true });
+  parent.postMessage('ycd-listo', '*');
+}
+</script></body></html>

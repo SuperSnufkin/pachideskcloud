@@ -1,0 +1,15 @@
+exec(open('test/apps.py').read().split("with sync_playwright")[0])
+import sys
+def mk(b,**k):
+    p=page(b,**k); p.goto(U); i=p.locator('input[type=password]'); i.nth(0).fill(PW); i.nth(1).fill(PW); p.click('text=Crear mi bóveda'); p.click('text=Ya la guardé, entrar'); p.wait_for_selector('#desk'); return p
+def app(p,n): p.locator('.mbtn').click(); p.locator('.mres .nrow:has-text("%s")'%n).first.click()
+with sync_playwright() as pw:
+    b=pw.chromium.launch(); p=mk(b,viewport=dict(width=1280,height=800)); app(p,'Archivos'); p.dblclick('.f:has-text("Fotos")')
+    with p.expect_file_chooser() as fc: p.click('text=Subir')
+    fc.value.set_files(['/tmp/raw/a.NEF','/tmp/raw/foto.jpg','/tmp/raw/clip.webm','/tmp/raw/mio.zip','/tmp/raw/tono.mp3','/tmp/raw/juego.html']); p.wait_for_selector('text=6 archivos guardados'); p.wait_for_timeout(500); app(p,'Terminal')
+    for c in ['cd Fotos','ls','sistema']: p.fill('.tin',c); p.keyboard.press('Enter'); p.wait_for_timeout(150)
+    p.wait_for_timeout(3500); p.screenshot(path=S+'x1.png'); p.locator('.mbtn').click(); p.wait_for_timeout(200); p.screenshot(path=S+'x2.png'); p.keyboard.press('Escape')
+    p.evaluate("()=>document.querySelectorAll('.win .wx').forEach(b=>b.click())"); p.wait_for_timeout(400); app(p,'Buscaminas'); p.locator('.mg button').nth(40).click(); app(p,'Parejas'); p.wait_for_timeout(300); p.locator('.cd').nth(0).click(); p.locator('.cd').nth(1).click(); p.evaluate("()=>{const w=document.querySelectorAll('.win');w[0].style.left='110px';w[1].style.left='640px';w.forEach(x=>x.style.top='30px')}"); p.wait_for_timeout(500); p.screenshot(path=S+'x3.png')
+    p.evaluate("()=>document.querySelectorAll('.win .wx').forEach(b=>b.click())"); p.wait_for_timeout(300); app(p,'Archivos'); p.click('text=Ver >> nth=0'); p.wait_for_timeout(100); p.click('.sheet >> text=Lista detallada'); p.dblclick('.f:has-text("Fotos")'); app(p,'Ajustes'); p.wait_for_timeout(200); p.locator('.set select').last.select_option('oscuro'); p.click('.sw [aria-label=verde]'); p.click('text=Cuarto oscuro'); p.wait_for_timeout(500); p.evaluate("()=>{[...document.querySelectorAll('.set h3')].find(x=>x.textContent=='Apariencia').scrollIntoView();document.querySelectorAll('.win')[1].style.left='640px'}"); p.wait_for_timeout(300); p.screenshot(path=S+'x4.png')
+    q=mk(b,viewport=dict(width=393,height=852),has_touch=True,is_mobile=True,device_scale_factor=2); q.wait_for_timeout(300); q.screenshot(path=S+'y1.png'); ic=lambda n:q.locator('.dicons [data-app=%s]'%n).tap()
+    ic('terminal'); q.fill('.tin','ayuda'); q.keyboard.press('Enter'); q.wait_for_timeout(300); q.screenshot(path=S+'y2.png'); q.go_back(); ic('mines'); q.locator('.mg button').nth(40).tap(); q.wait_for_timeout(200); q.screenshot(path=S+'y3.png'); q.go_back(); ic('snake'); q.wait_for_timeout(300); q.screenshot(path=S+'y4.png'); q.go_back(); ic('pairs'); q.wait_for_timeout(300); q.locator('.cd').nth(0).tap(); q.locator('.cd').nth(5).tap(); q.wait_for_timeout(450); q.screenshot(path=S+'y5.png'); print(errs)
