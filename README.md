@@ -52,16 +52,55 @@ Para actualizar, sube los archivos nuevos encima de los anteriores. Tu bóveda n
 
 Para probarlo en tu computadora: `cd docs && python3 -m http.server 8000` y abre `http://localhost:8000`.
 
-## Conectar Telegram (experimental)
+## Conectar Telegram paso a paso
 
-Probado contra un canal simulado, todavía no contra Telegram real. Empieza con archivos de prueba.
+Toma unos 10 minutos y se hace una sola vez. La misma guía aparece dentro de la app: **Ajustes → Conectar Telegram paso a paso**. Ahí pegas cada dato en el paso donde lo consigues.
 
-1. En Telegram, abre @BotFather, envía `/newbot` y copia el token.
-2. En https://my.telegram.org/apps crea una app y copia `api_id` y `api_hash`.
-3. Crea un canal **privado** y agrega el bot como administrador (publicar, editar y borrar mensajes).
-4. En PachiDeskCloud: Ajustes → Conectar Telegram.
+No compartas con nadie el token del bot ni el `api_hash`: son como contraseñas.
 
-No fijes otros mensajes en ese canal ni borres los del bot: el mensaje fijado es el índice de la bóveda.
+**1. Crea tu bot**
+
+1. En Telegram abre [@BotFather](https://t.me/BotFather) y toca **Iniciar**.
+2. Envía `/newbot`.
+3. Escribe un nombre, el que quieras.
+4. Escribe un usuario que termine en `bot`. Apúntalo: lo usarás en el paso 3.
+5. Copia el **token** que te responde.
+
+**2. Consigue tus dos claves**
+
+1. Entra a [my.telegram.org/apps](https://my.telegram.org/apps) y escribe tu número con el código de tu país (por ejemplo, +52).
+2. El código llega **como mensaje dentro de Telegram**, no por SMS.
+3. Si te pide crear una aplicación, pon un título y un nombre corto de 5 letras o más, sin espacios. Lo demás puede quedar vacío.
+4. Copia `api_id` y `api_hash`.
+
+**3. Crea el canal y agrega tu bot**
+
+1. En Telegram toca el lápiz → **Nuevo canal** y ponle un nombre.
+2. Elige **Canal privado**. No invites a nadie.
+3. Abre el canal, toca su nombre → **Administradores** → **Añadir administrador**.
+4. Con la lupa busca el **usuario** de tu bot y tócalo.
+5. Deja activado publicar, editar y eliminar mensajes, y guarda.
+
+**4. Copia el enlace del canal**
+
+1. Dentro del canal, no en el chat del bot, escribe `hola`.
+2. Toca ese mensaje → **Copiar enlace**. Debe empezar con `https://t.me/c/`.
+3. Pégalo en la app y toca **Conectar**. Al terminar dice «Telegram conectado».
+
+### Si algo falla
+
+| Qué pasa | Qué hacer |
+| --- | --- |
+| No llega el código de my.telegram.org | Búscalo en Telegram, en el chat oficial llamado «Telegram». |
+| Dice que hubo demasiados intentos | Espera varias horas y pídelo una sola vez. |
+| No encuentras el bot al agregarlo | Búscalo por su usuario, el que termina en `bot`. Si no lo recuerdas, envía `/mybots` a @BotFather. |
+| El bot no contesta | Es normal: solo guarda archivos. |
+| Dice que el bot no puede usar el canal | Revisa que sea administrador, con los tres permisos del paso 3. |
+| El enlace no empieza con `https://t.me/c/` | El canal es público o copiaste otro enlace. Usa un canal privado. |
+
+No borres los archivos `.ycd` del canal ni fijes otros mensajes después de conectar: el mensaje fijado es el índice de tu bóveda.
+
+Estado: la conexión del bot, y la subida, lectura y borrado de una prueba, ya funcionaron con Telegram real. La sincronización completa se ha probado solo con un canal simulado. Conserva una copia de tus archivos importantes.
 
 ## Cómo protege tus datos
 

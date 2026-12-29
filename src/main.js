@@ -54,7 +54,7 @@ function existing() {
   const file = h('input', { type: 'file', hidden: true, onchange: guard(async () => { toast('Restaurando…'); await importBackup(file.files[0]); unlock(); }) }), [l, i] = field('Enlace de vinculación', { autocomplete: 'off' });
   gate(h('h2', {}, 'Abrir una bóveda que ya existe'), h('p', {}, 'Lo más fácil: en tu otro dispositivo abre Ajustes, toca Vincular dispositivo y escanea el código con la cámara de este.'),
     form('Usar enlace', [l], async () => linkGate(parseLink(i.value.trim().split('vincular=').pop()))), h('button.t.wide', { type: 'button', onclick: () => file.click() }, 'Restaurar una copia de seguridad'), file,
-    h('details', {}, h('summary', {}, 'Perdí mis dispositivos, pero tengo Telegram'), A.tgForm('Buscar mi bóveda', async (c, say) => { say('Conectando con Telegram…'); const { conn, remote } = await ctx.setup(c, say), pin = await remote.pinned(); if (!pin) { remote.close(); throw new Error('Ese canal no contiene una bóveda'); } await adoptRemote(await remote.get(pin.id)); remote.close(); unlock(false, conn); })), linkBtn('Volver', welcome));
+    h('details', {}, h('summary', {}, 'Perdí mis dispositivos, pero tengo Telegram'), A.tgForm('Buscar mi bóveda', async (c, say) => { say('Conectando con Telegram…'); const { conn, remote } = await ctx.setup(c, say), pin = await remote.pinned(); if (!pin) { remote.close(); throw new Error('Ese canal no contiene una bóveda'); } await adoptRemote(await remote.get(pin.id)); remote.close(); unlock(false, conn); }, { find: true })), linkBtn('Volver', welcome));
 }
 function linkGate(link) {
   const [l, p] = field('Contraseña', { type: 'password', autocomplete: 'current-password' });

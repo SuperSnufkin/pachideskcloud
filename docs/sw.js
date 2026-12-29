@@ -1,5 +1,5 @@
 // Guarda la aplicación (no tus archivos) para que abra sin internet, recibe lo compartido y transmite videos por tramos.
-const V = 'ycd-b993818af10a', FILES = ['./', 'app.js', 'style.css', 'runner.html', 'wall-ondas.svg', 'wall-cordillera.svg', 'wall-cuarto.svg', 'manifest.webmanifest', 'icon-192.png'], MORE = ['telegram.js', 'mtcute.wasm', 'pdf.js', 'pdf.worker.js', 'openjpeg.wasm', 'jbig2.wasm', 'qcms_bg.wasm', 'raw-worker.js', 'libraw.wasm', 'code.js', 'peer.js'];
+const V = 'ycd-df016b2b8339', FILES = ['./', 'app.js', 'style.css', 'runner.html', 'wall-ondas.svg', 'wall-cordillera.svg', 'wall-cuarto.svg', 'manifest.webmanifest', 'icon-192.png'], MORE = ['telegram.js', 'mtcute.wasm', 'pdf.js', 'pdf.worker.js', 'openjpeg.wasm', 'jbig2.wasm', 'qcms_bg.wasm', 'raw-worker.js', 'libraw.wasm', 'code.js', 'peer.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(async c => { await c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))); await Promise.allSettled(MORE.map(f => c.add(new Request(f, { cache: 'reload' })))); }).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ycd-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
